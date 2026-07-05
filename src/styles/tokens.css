@@ -1,0 +1,43 @@
+:root {
+  --color-bg-app: oklch(0.985 0.003 150);
+  --color-bg-panel: oklch(0.995 0.002 150);
+
+  --color-border: oklch(0.92 0.005 150);
+  --color-border-light: oklch(0.95 0.003 150);
+  --color-border-input: oklch(0.87 0.005 150);
+
+  --color-text-1: oklch(0.22 0.02 150); /* headings */
+  --color-text-2: oklch(0.3 0.01 150); /* body / table cells */
+  --color-text-3: oklch(0.45 0.01 150); /* field labels */
+  --color-text-4: oklch(0.5 0.01 150); /* muted captions */
+  --color-text-5: oklch(0.6 0.01 150); /* faint / disabled */
+
+  --color-green: oklch(0.55 0.14 150); /* primary buttons */
+  --color-green-active-text: oklch(0.32 0.1 150); /* active nav label */
+  --color-green-active-bg: oklch(0.93 0.05 150); /* active nav bg */
+  --color-green-strong: oklch(0.58 0.15 150); /* current-month chart bar */
+  --color-green-soft: oklch(0.85 0.04 150); /* other-month chart bars */
+  --color-green-positive: oklch(0.5 0.14 150); /* positive growth text */
+  --color-green-badge-bg: oklch(0.92 0.05 150);
+  --color-green-badge-text: oklch(0.45 0.12 150);
+
+  --color-amber-bg: oklch(0.92 0.06 55);
+  --color-amber-text: oklch(0.5 0.16 40);
+  --color-amber-row-bg: oklch(0.97 0.02 55);
+
+  --color-red: oklch(0.55 0.18 30); /* negative growth text */
+  --color-red-soft: oklch(0.5 0.18 30); /* stock warning text */
+  --color-red-icon: oklch(0.5 0.15 30); /* remove-item icon */
+
+  --color-input-bg: oklch(0.99 0.001 150);
+  --color-subtle-bg: oklch(0.94 0.003 150); /* secondary button bg */
+  --color-subtotal-bg: oklch(0.96 0.003 150);
+  --color-edit-row-bg: oklch(0.975 0.01 150);
+
+  --color-disabled-bg: oklch(0.9 0.01 150);
+  --color-disabled-text: oklch(0.6 0.01 150);
+
+  --radius-panel: 14px;
+  --radius-input: 8px;
+  --radius-pill: 100px;
+}

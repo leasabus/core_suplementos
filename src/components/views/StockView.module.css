@@ -1,0 +1,35 @@
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.formHint {
+  font-size: 12px;
+  color: var(--color-text-4);
+  margin-top: 10px;
+}
+
+.formActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.actionsCell {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.editRow td {
+  padding: 14px 10px;
+  background: var(--color-edit-row-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.editGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}

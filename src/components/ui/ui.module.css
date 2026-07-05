@@ -1,0 +1,239 @@
+.pageHeader {
+  margin-bottom: 24px;
+}
+
+.pageHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pageTitle {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-text-1);
+}
+
+.pageSubtitle {
+  font-size: 14px;
+  color: var(--color-text-4);
+  margin-top: 4px;
+}
+
+.panel {
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  padding: 22px;
+}
+
+.formPanel {
+  composes: panel;
+  margin-bottom: 20px;
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-1);
+  margin-bottom: 18px;
+}
+
+.kpiCard {
+  composes: panel;
+  padding: 20px 22px;
+}
+
+.kpiLabel {
+  font-size: 13px;
+  color: var(--color-text-4);
+  font-weight: 500;
+}
+
+.kpiValue {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-text-1);
+  margin-top: 6px;
+}
+
+.kpiCaption {
+  font-size: 13px;
+  color: var(--color-text-4);
+  margin-top: 6px;
+}
+
+.kpiGrowth {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.positive {
+  color: var(--color-green-positive);
+}
+
+.negative {
+  color: var(--color-red);
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-3);
+  margin-bottom: 6px;
+}
+
+.field {
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  padding: 9px 11px;
+  font-size: 14px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-border-input);
+  color: var(--color-text-1);
+  background: var(--color-input-bg);
+}
+
+.staticValue {
+  composes: input;
+  background: var(--color-subtotal-bg);
+  font-weight: 700;
+}
+
+.btnPrimary {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  background: var(--color-green);
+  border: none;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.btnPrimary:disabled {
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+.btnSecondary {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-3);
+  background: var(--color-subtle-bg);
+  border: none;
+  border-radius: var(--radius-input);
+  cursor: pointer;
+}
+
+.btnSecondarySmall {
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-3);
+  background: var(--color-subtle-bg);
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btnStepper {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-input);
+  background: white;
+  color: var(--color-text-2);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.btnRemove {
+  width: 32px;
+  height: 38px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-border-input);
+  background: white;
+  color: var(--color-red-icon);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-4);
+  padding: 0 10px 10px 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.thRight {
+  composes: th;
+  text-align: right;
+}
+
+.td {
+  font-size: 13px;
+  color: var(--color-text-2);
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.tdRight {
+  composes: td;
+  text-align: right;
+}
+
+.tdStrong {
+  composes: td;
+  font-weight: 600;
+}
+
+.tdRightStrong {
+  composes: tdRight;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.badgeOk {
+  composes: badge;
+  color: var(--color-green-badge-text);
+  background: var(--color-green-badge-bg);
+}
+
+.badgeLow {
+  composes: badge;
+  color: var(--color-amber-text);
+  background: var(--color-amber-bg);
+}
+
+.scrollBody {
+  max-height: 480px;
+  overflow-y: auto;
+}
