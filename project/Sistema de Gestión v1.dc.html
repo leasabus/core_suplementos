@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'Inter', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    * { box-sizing: border-box; }
+    input, select, button { font-family: inherit; }
+  </style>
+</helmet>
+
+<div style="{{ appShellStyle }}">
+
+  <!-- Sidebar (desktop) -->
+  <div style="{{ sidebarStyle }}">
+    <div style="padding: 28px 24px 20px 24px;">
+      <div style="font-size: 19px; font-weight: 800; color: oklch(0.24 0.02 150); letter-spacing: -0.01em;">NutriStock</div>
+      <div style="font-size: 12px; color: oklch(0.55 0.01 150); margin-top: 2px;">Panel de gestión</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 14px;">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="4">
+        <div style="{{ item.style }}" onClick="{{ item.onClick }}">{{ item.label }}</div>
+      </sc-for>
+    </div>
+    <div style="margin-top: auto; padding: 20px 24px; font-size: 12px; color: oklch(0.6 0.01 150); border-top: 1px solid oklch(0.92 0.005 150);">
+      Hoy: {{ todayLabel }}
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div style="{{ mainStyle }}">
+
+    <!-- DASHBOARD -->
+    <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <div style="margin-bottom: 28px;">
+          <div style="font-size: 26px; font-weight: 800; color: oklch(0.22 0.02 150);">Dashboard</div>
+          <div style="font-size: 14px; color: oklch(0.5 0.01 150); margin-top: 4px;">Resumen general de tu emprendimiento</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 28px;">
+          <div style="{{ kpiCardStyle }}">
+            <div style="{{ kpiLabelStyle }}">Ventas de julio</div>
+            <div style="{{ kpiValueStyle }}">{{ kpi.currentSales }}</div>
+            <div style="{{ kpi.growthStyle }}">{{ kpi.growthLabel }} vs. junio</div>
+          </div>
+          <div style="{{ kpiCardStyle }}">
+            <div style="{{ kpiLabelStyle }}">Gastos de julio</div>
+            <div style="{{ kpiValueStyle }}">{{ kpi.currentExpenses }}</div>
+            <div style="{{ kpi.expenseGrowthStyle }}">{{ kpi.expenseGrowthLabel }} vs. junio</div>
+          </div>
+          <div style="{{ kpiCardStyle }}">
+            <div style="{{ kpiLabelStyle }}">Ganancia neta</div>
+            <div style="{{ kpiValueStyle }}">{{ kpi.netProfit }}</div>
+            <div style="font-size: 13px; color: oklch(0.55 0.01 150); margin-top: 6px;">Ingresos − costo − gastos</div>
+          </div>
+          <div style="{{ kpiCardStyle }}">
+            <div style="{{ kpiLabelStyle }}">Productos con stock bajo</div>
+            <div style="{{ kpiValueStyle }}">{{ kpi.lowStockCount }}</div>
+            <div style="font-size: 13px; color: oklch(0.55 0.01 150); margin-top: 6px;">de {{ kpi.totalProducts }} productos</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start;">
+          <div style="{{ panelStyle }}">
+            <div style="{{ panelTitleStyle }}">Ventas por mes</div>
+            <div style="display: flex; align-items: flex-end; gap: 14px; height: 180px; padding-top: 28px;">
+              <sc-for list="{{ chartBars }}" as="bar" hint-placeholder-count="6">
+                <div style="display: flex; flex-direction: column; align-items: center; flex: 1; height: 100%; justify-content: flex-end; gap: 8px;">
+                  <div style="{{ bar.valueLabelStyle }}">{{ bar.shortLabel }}</div>
+                  <div style="{{ bar.barStyle }}"></div>
+                  <div style="font-size: 12px; color: oklch(0.5 0.01 150); font-weight: 600;">{{ bar.month }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="{{ panelStyle }}">
+            <div style="{{ panelTitleStyle }}">Alertas de stock bajo</div>
+            <sc-if value="{{ hasLowStock }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <sc-for list="{{ lowStockList }}" as="p" hint-placeholder-count="3">
+                  <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: oklch(0.97 0.02 55); border-radius: 8px;">
+                    <div>
+                      <div style="font-size: 13px; font-weight: 600; color: oklch(0.25 0.01 150);">{{ p.name }}</div>
+                      <div style="font-size: 12px; color: oklch(0.5 0.01 150);">{{ p.stockLabel }}</div>
+                    </div>
+                    <div style="font-size: 11px; font-weight: 700; color: oklch(0.5 0.16 40); background: oklch(0.92 0.06 55); padding: 3px 8px; border-radius: 100px;">BAJO</div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ hasNoLowStock }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; color: oklch(0.5 0.01 150); padding: 20px 0; text-align: center;">Todo el stock está en buen nivel ✓</div>
+            </sc-if>
+          </div>
+        </div>
+
+        <div style="{{ panelStyle }} margin-top: 20px;">
+          <div style="{{ panelTitleStyle }}">Ventas recientes</div>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="{{ thStyle }}">Fecha</th>
+                <th style="{{ thStyle }}">Producto</th>
+                <th style="{{ thStyle }}">Cant.</th>
+                <th style="{{ thStyleRight }}">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ recentSales }}" as="s" hint-placeholder-count="5">
+                <tr>
+                  <td style="{{ tdStyle }}">{{ s.dateLabel }}</td>
+                  <td style="{{ tdStyle }}">{{ s.productName }}</td>
+                  <td style="{{ tdStyle }}">{{ s.qty }}</td>
+                  <td style="{{ tdStyleRight }}">{{ s.totalLabel }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- STOCK -->
+    <sc-if value="{{ isStock }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <div style="font-size: 26px; font-weight: 800; color: oklch(0.22 0.02 150);">Stock / Inventario</div>
+            <div style="font-size: 14px; color: oklch(0.5 0.01 150); margin-top: 4px;">{{ kpi.totalProducts }} productos en catálogo</div>
+          </div>
+          <button style="{{ primaryButtonStyle }}" onClick="{{ toggleAddProduct }}">{{ addProductButtonLabel }}</button>
+        </div>
+
+        <sc-if value="{{ showAddProduct }}" hint-placeholder-val="{{ false }}">
+          <form style="{{ formPanelStyle }}" onSubmit="{{ submitNewProduct }}">
+            <div style="{{ panelTitleStyle }}">Nuevo producto</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px;">
+              <div>
+                <label style="{{ labelStyle }}">Nombre</label>
+                <input style="{{ inputStyle }}" type="text" value="{{ newProduct.name }}" onChange="{{ onNewProductNameChange }}" placeholder="Ej: Creatina 300g" />
+              </div>
+              <div>
+                <label style="{{ labelStyle }}">Categoría</label>
+                <select style="{{ inputStyle }}" value="{{ newProduct.category }}" onChange="{{ onNewProductCategoryChange }}">
+                  <sc-for list="{{ categories }}" as="c" hint-placeholder-count="6">
+                    <option value="{{ c }}">{{ c }}</option>
+                  </sc-for>
+                </select>
+              </div>
+              <div>
+                <label style="{{ labelStyle }}">Stock inicial</label>
+                <input style="{{ inputStyle }}" type="number" min="0" value="{{ newProduct.stock }}" onChange="{{ onNewProductStockChange }}" />
+              </div>
+              <div>
+                <label style="{{ labelStyle }}">Stock mínimo</label>
+                <input style="{{ inputStyle }}" type="number" min="0" value="{{ newProduct.minStock }}" onChange="{{ onNewProductMinStockChange }}" />
+              </div>
+              <div>
+                <label style="{{ labelStyle }}">Precio venta</label>
+                <input style="{{ inputStyle }}" type="number" min="0" value="{{ newProduct.price }}" onChange="{{ onNewProductPriceChange }}" />
+              </div>
+              <div>
+                <label style="{{ labelStyle }}">Costo</label>
+                <input style="{{ inputStyle }}" type="number" min="0" value="{{ newProduct.cost }}" onChange="{{ onNewProductCostChange }}" />
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 18px;">
+              <button type="submit" style="{{ primaryButtonStyle }}">Guardar producto</button>
+              <button type="button" style="{{ secondaryButtonStyle }}" onClick="{{ toggleAddProduct }}">Cancelar</button>
+            </div>
+          </form>
+        </sc-if>
+
+        <div style="{{ panelStyle }}">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr>
+                <th style="{{ thStyle }}">Producto</th>
+                <th style="{{ thStyle }}">Categoría</th>
+                <th style="{{ thStyleRight }}">Stock</th>
+                <th style="{{ thStyleRight }}">Precio</th>
+                <th style="{{ thStyleRight }}">Costo</th>
+                <th style="{{ thStyle }}">Estado</th>
+                <th style="{{ thStyle }}">Ajustar</th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ stockRows }}" as="p" hint-placeholder-count="8">
+                <tr>
+                  <td style="{{ tdStyle }} font-weight: 600;">{{ p.name }}</td>
+                  <td style="{{ tdStyle }}">{{ p.category }}</td>
+                  <td style="{{ tdStyleRight }}">{{ p.stock }}</td>
+                  <td style="{{ tdStyleRight }}">{{ p.priceLabel }}</td>
+                  <td style="{{ tdStyleRight }}">{{ p.costLabel }}</td>
+                  <td style="{{ tdStyle }}">
+                    <span style="{{ p.badgeStyle }}">{{ p.badgeText }}</span>
+                  </td>
+                  <td style="{{ tdStyle }}">
+                    <div style="display: flex; gap: 6px;">
+                      <button style="{{ stepperButtonStyle }}" onClick="{{ p.onDecrement }}">−</button>
+                      <button style="{{ stepperButtonStyle }}" onClick="{{ p.onIncrement }}">+</button>
+                    </div>
+                  </td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- VENTAS -->
+    <sc-if value="{{ isVentas }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 26px; font-weight: 800; color: oklch(0.22 0.02 150);">Ventas</div>
+          <div style="font-size: 14px; color: oklch(0.5 0.01 150); margin-top: 4px;">Registrá una venta y consultá el historial</div>
+        </div>
+
+        <form style="{{ formPanelStyle }}" onSubmit="{{ submitSale }}">
+          <div style="{{ panelTitleStyle }}">Registrar venta</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; align-items: end;">
+            <div>
+              <label style="{{ labelStyle }}">Producto</label>
+              <select style="{{ inputStyle }}" value="{{ saleForm.productId }}" onChange="{{ onSaleProductChange }}">
+                <sc-for list="{{ products }}" as="p" hint-placeholder-count="10">
+                  <option value="{{ p.idStr }}">{{ p.name }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div>
+              <label style="{{ labelStyle }}">Cantidad</label>
+              <input style="{{ inputStyle }}" type="number" min="1" value="{{ saleForm.qty }}" onChange="{{ onSaleQtyChange }}" />
+            </div>
+            <div>
+              <label style="{{ labelStyle }}">Fecha</label>
+              <input style="{{ inputStyle }}" type="date" value="{{ saleForm.date }}" onChange="{{ onSaleDateChange }}" />
+            </div>
+            <div style="padding: 8px 0 10px 0;">
+              <div style="font-size: 12px; color: oklch(0.5 0.01 150);">Total de la venta</div>
+              <div style="font-size: 20px; font-weight: 800; color: oklch(0.24 0.02 150);">{{ saleLineTotalLabel }}</div>
+            </div>
+          </div>
+          <sc-if value="{{ saleStockWarning }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; color: oklch(0.5 0.18 30); margin-top: 10px;">Stock insuficiente para esta cantidad.</div>
+          </sc-if>
+          <div style="margin-top: 18px;">
+            <button type="submit" style="{{ primaryButtonDisabledAwareStyle }}" disabled="{{ saleStockWarning }}">Registrar venta</button>
+          </div>
+        </form>
+
+        <div style="{{ panelStyle }}">
+          <div style="{{ panelTitleStyle }}">Historial de ventas</div>
+          <div style="max-height: 480px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr>
+                  <th style="{{ thStyle }}">Fecha</th>
+                  <th style="{{ thStyle }}">Producto</th>
+                  <th style="{{ thStyleRight }}">Cant.</th>
+                  <th style="{{ thStyleRight }}">Precio unit.</th>
+                  <th style="{{ thStyleRight }}">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ salesRows }}" as="s" hint-placeholder-count="10">
+                  <tr>
+                    <td style="{{ tdStyle }}">{{ s.dateLabel }}</td>
+                    <td style="{{ tdStyle }}">{{ s.productName }}</td>
+                    <td style="{{ tdStyleRight }}">{{ s.qty }}</td>
+                    <td style="{{ tdStyleRight }}">{{ s.unitPriceLabel }}</td>
+                    <td style="{{ tdStyleRight }} font-weight: 600;">{{ s.totalLabel }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- GASTOS -->
+    <sc-if value="{{ isGastos }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <div style="margin-bottom: 24px;">
+          <div style="font-size: 26px; font-weight: 800; color: oklch(0.22 0.02 150);">Gastos</div>
+          <div style="font-size: 14px; color: oklch(0.5 0.01 150); margin-top: 4px;">Registrá los gastos del emprendimiento</div>
+        </div>
+
+        <form style="{{ formPanelStyle }}" onSubmit="{{ submitExpense }}">
+          <div style="{{ panelTitleStyle }}">Nuevo gasto</div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px;">
+            <div>
+              <label style="{{ labelStyle }}">Categoría</label>
+              <select style="{{ inputStyle }}" value="{{ expenseForm.category }}" onChange="{{ onExpenseCategoryChange }}">
+                <sc-for list="{{ expenseCategories }}" as="c" hint-placeholder-count="6">
+                  <option value="{{ c }}">{{ c }}</option>
+                </sc-for>
+              </select>
+            </div>
+            <div>
+              <label style="{{ labelStyle }}">Descripción</label>
+              <input style="{{ inputStyle }}" type="text" value="{{ expenseForm.description }}" onChange="{{ onExpenseDescriptionChange }}" placeholder="Ej: Pago proveedor" />
+            </div>
+            <div>
+              <label style="{{ labelStyle }}">Monto</label>
+              <input style="{{ inputStyle }}" type="number" min="0" value="{{ expenseForm.amount }}" onChange="{{ onExpenseAmountChange }}" />
+            </div>
+            <div>
+              <label style="{{ labelStyle }}">Fecha</label>
+              <input style="{{ inputStyle }}" type="date" value="{{ expenseForm.date }}" onChange="{{ onExpenseDateChange }}" />
+            </div>
+          </div>
+          <div style="margin-top: 18px;">
+            <button type="submit" style="{{ primaryButtonStyle }}">Agregar gasto</button>
+          </div>
+        </form>
+
+        <div style="{{ panelStyle }}">
+          <div style="{{ panelTitleStyle }}">Historial de gastos</div>
+          <div style="max-height: 480px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <thead>
+                <tr>
+                  <th style="{{ thStyle }}">Fecha</th>
+                  <th style="{{ thStyle }}">Categoría</th>
+                  <th style="{{ thStyle }}">Descripción</th>
+                  <th style="{{ thStyleRight }}">Monto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ expenseRows }}" as="ex" hint-placeholder-count="10">
+                  <tr>
+                    <td style="{{ tdStyle }}">{{ ex.dateLabel }}</td>
+                    <td style="{{ tdStyle }}">{{ ex.category }}</td>
+                    <td style="{{ tdStyle }}">{{ ex.description }}</td>
+                    <td style="{{ tdStyleRight }} font-weight: 600;">{{ ex.amountLabel }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+
+  <!-- Bottom nav (mobile) -->
+  <div style="{{ bottomNavStyle }}">
+    <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="4">
+      <div style="{{ item.mobileStyle }}" onClick="{{ item.onClick }}">{{ item.label }}</div>
+    </sc-for>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+function mulberry32(seed) {
+  let a = seed;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const MONTH_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const TODAY = new Date(2026, 6, 5); // 5 de julio de 2026
+
+function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function toISO(d) { return d.toISOString().slice(0, 10); }
+function fmtDateLabel(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return d + ' ' + MONTH_SHORT[m - 1] + ' ' + y;
+}
+
+const CATEGORIES = ['Proteínas', 'Creatina', 'Pre-entreno', 'Aminoácidos', 'Vitaminas', 'Accesorios', 'Otros'];
+const EXPENSE_CATEGORIES = ['Alquiler', 'Proveedores', 'Marketing', 'Servicios', 'Sueldos', 'Envíos', 'Otros'];
+
+const BASE_PRODUCTS = [
+  { id: 1, name: 'Proteína Whey Vainilla 2kg', category: 'Proteínas', stock: 18, price: 45000, cost: 29000, minStock: 10 },
+  { id: 2, name: 'Proteína Whey Chocolate 2kg', category: 'Proteínas', stock: 6, price: 45000, cost: 29000, minStock: 10 },
+  { id: 3, name: 'Proteína Vegana Choc 1kg', category: 'Proteínas', stock: 14, price: 38000, cost: 24000, minStock: 8 },
+  { id: 4, name: 'Creatina Monohidratada 300g', category: 'Creatina', stock: 25, price: 22000, cost: 13000, minStock: 12 },
+  { id: 5, name: 'Pre-Entreno Explosive 300g', category: 'Pre-entreno', stock: 9, price: 28000, cost: 17000, minStock: 10 },
+  { id: 6, name: 'BCAA 2:1:1 250g', category: 'Aminoácidos', stock: 20, price: 19000, cost: 11000, minStock: 10 },
+  { id: 7, name: 'Glutamina 300g', category: 'Aminoácidos', stock: 4, price: 17000, cost: 10000, minStock: 8 },
+  { id: 8, name: 'Multivitamínico x60', category: 'Vitaminas', stock: 30, price: 12000, cost: 7000, minStock: 15 },
+  { id: 9, name: 'Colágeno Hidrolizado 300g', category: 'Vitaminas', stock: 11, price: 21000, cost: 13000, minStock: 10 },
+  { id: 10, name: 'Shaker 600ml', category: 'Accesorios', stock: 40, price: 6000, cost: 3000, minStock: 15 },
+];
+
+function generateSeed() {
+  const rng = mulberry32(42);
+  const products = BASE_PRODUCTS.map(p => ({ ...p }));
+  const months = [1, 2, 3, 4, 5, 6]; // Feb..Jul 2026 (0-indexed)
+  let saleId = 1;
+  const sales = [];
+  months.forEach(mIdx => {
+    const isCurrent = mIdx === 6;
+    const maxDay = isCurrent ? 5 : daysInMonth(2026, mIdx);
+    const count = isCurrent ? (5 + Math.floor(rng() * 4)) : (14 + Math.floor(rng() * 10));
+    for (let i = 0; i < count; i++) {
+      const product = products[Math.floor(rng() * products.length)];
+      const qty = 1 + Math.floor(rng() * 3);
+      const day = 1 + Math.floor(rng() * maxDay);
+      const date = new Date(2026, mIdx, day);
+      sales.push({
+        id: saleId++,
+        date: toISO(date),
+        productId: product.id,
+        qty,
+        unitPrice: product.price,
+        total: qty * product.price,
+      });
+    }
+  });
+
+  let expId = 1;
+  const expenses = [];
+  months.forEach(mIdx => {
+    const isCurrent = mIdx === 6;
+    const maxDay = isCurrent ? 5 : daysInMonth(2026, mIdx);
+    const push = (day, category, description, amount) => {
+      if (day > maxDay) return;
+      expenses.push({ id: expId++, date: toISO(new Date(2026, mIdx, day)), category, description, amount });
+    };
+    push(1, 'Alquiler', 'Alquiler del local', 150000);
+    push(5, 'Sueldos', 'Sueldo asistente', 280000);
+    push(8, 'Servicios', 'Luz, internet y agua', 32000 + Math.floor(rng() * 6000));
+    push(Math.min(3, maxDay), 'Proveedores', 'Reposición de stock', 90000 + Math.floor(rng() * 90000));
+    push(Math.min(16, maxDay), 'Proveedores', 'Reposición de stock', 70000 + Math.floor(rng() * 70000));
+    push(Math.min(10, maxDay), 'Marketing', 'Publicidad en redes', 15000 + Math.floor(rng() * 20000));
+    push(Math.min(20, maxDay), 'Envíos', 'Costos de envío', 8000 + Math.floor(rng() * 8000));
+  });
+
+  return { products, sales, expenses };
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const seed = generateSeed();
+    this.state = {
+      view: 'dashboard',
+      isMobile: typeof window !== 'undefined' ? window.innerWidth < 860 : false,
+      products: seed.products,
+      sales: seed.sales,
+      expenses: seed.expenses,
+      showAddProduct: false,
+      newProduct: { name: '', category: 'Proteínas', stock: '', price: '', cost: '', minStock: '' },
+      saleForm: { productId: String(seed.products[0].id), qty: 1, date: toISO(TODAY) },
+      expenseForm: { category: 'Proveedores', description: '', amount: '', date: toISO(TODAY) },
+    };
+    this._onResize = () => this.setState({ isMobile: window.innerWidth < 860 });
+  }
+
+  componentDidMount() {
+    if (typeof window !== 'undefined') window.addEventListener('resize', this._onResize);
+  }
+
+  componentWillUnmount() {
+    if (typeof window !== 'undefined') window.removeEventListener('resize', this._onResize);
+  }
+
+  formatMoney(n) {
+    return '$' + Math.round(n).toLocaleString('es-AR');
+  }
+
+  setView(key) { this.setState({ view: key }); }
+
+  toggleAddProduct() {
+    this.setState(s => ({ showAddProduct: !s.showAddProduct }));
+  }
+
+  updateNewProduct(field, value) {
+    this.setState(s => ({ newProduct: { ...s.newProduct, [field]: value } }));
+  }
+
+  submitNewProduct(e) {
+    e.preventDefault();
+    const np = this.state.newProduct;
+    if (!np.name || !np.price) return;
+    const id = Math.max(0, ...this.state.products.map(p => p.id)) + 1;
+    const product = {
+      id,
+      name: np.name,
+      category: np.category,
+      stock: Number(np.stock) || 0,
+      price: Number(np.price) || 0,
+      cost: Number(np.cost) || 0,
+      minStock: Number(np.minStock) || 5,
+    };
+    this.setState(s => ({
+      products: [...s.products, product],
+      newProduct: { name: '', category: 'Proteínas', stock: '', price: '', cost: '', minStock: '' },
+      showAddProduct: false,
+    }));
+  }
+
+  adjustStock(id, delta) {
+    this.setState(s => ({
+      products: s.products.map(p => p.id === id ? { ...p, stock: Math.max(0, p.stock + delta) } : p),
+    }));
+  }
+
+  updateSaleForm(field, value) {
+    this.setState(s => ({ saleForm: { ...s.saleForm, [field]: value } }));
+  }
+
+  submitSale(e) {
+    e.preventDefault();
+    const { productId, qty, date } = this.state.saleForm;
+    const product = this.state.products.find(p => String(p.id) === String(productId));
+    const q = Number(qty) || 0;
+    if (!product || q < 1 || q > product.stock) return;
+    const sale = {
+      id: Math.max(0, ...this.state.sales.map(s => s.id)) + 1,
+      date,
+      productId: product.id,
+      qty: q,
+      unitPrice: product.price,
+      total: product.price * q,
+    };
+    this.setState(s => ({
+      sales: [...s.sales, sale],
+      products: s.products.map(p => p.id === product.id ? { ...p, stock: p.stock - q } : p),
+      saleForm: { ...s.saleForm, qty: 1 },
+    }));
+  }
+
+  updateExpenseForm(field, value) {
+    this.setState(s => ({ expenseForm: { ...s.expenseForm, [field]: value } }));
+  }
+
+  submitExpense(e) {
+    e.preventDefault();
+    const ef = this.state.expenseForm;
+    const amount = Number(ef.amount) || 0;
+    if (!ef.description || amount <= 0) return;
+    const expense = {
+      id: Math.max(0, ...this.state.expenses.map(x => x.id)) + 1,
+      date: ef.date,
+      category: ef.category,
+      description: ef.description,
+      amount,
+    };
+    this.setState(s => ({
+      expenses: [...s.expenses, expense],
+      expenseForm: { ...s.expenseForm, description: '', amount: '' },
+    }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const productsById = {};
+    s.products.forEach(p => { productsById[p.id] = p; });
+
+    const inMonth = (iso, y, mIdx) => {
+      const [yy, mm] = iso.split('-').map(Number);
+      return yy === y && (mm - 1) === mIdx;
+    };
+
+    const sumSales = (y, mIdx) => s.sales.filter(x => inMonth(x.date, y, mIdx)).reduce((a, x) => a + x.total, 0);
+    const sumCOGS = (y, mIdx) => s.sales.filter(x => inMonth(x.date, y, mIdx)).reduce((a, x) => {
+      const p = productsById[x.productId];
+      return a + (p ? p.cost * x.qty : 0);
+    }, 0);
+    const sumExpenses = (y, mIdx) => s.expenses.filter(x => inMonth(x.date, y, mIdx)).reduce((a, x) => a + x.amount, 0);
+
+    const currentSales = sumSales(2026, 6);
+    const prevSales = sumSales(2026, 5);
+    const currentExpenses = sumExpenses(2026, 6);
+    const prevExpenses = sumExpenses(2026, 5);
+    const currentCOGS = sumCOGS(2026, 6);
+    const netProfit = currentSales - currentCOGS - currentExpenses;
+
+    const growthPct = prevSales > 0 ? ((currentSales - prevSales) / prevSales) * 100 : 0;
+    const expenseGrowthPct = prevExpenses > 0 ? ((currentExpenses - prevExpenses) / prevExpenses) * 100 : 0;
+
+    const posColor = 'oklch(0.5 0.14 150)';
+    const negColor = 'oklch(0.55 0.18 30)';
+
+    // 6-month chart
+    const monthIdxs = [1, 2, 3, 4, 5, 6];
+    const monthlyTotals = monthIdxs.map(mIdx => ({ mIdx, total: sumSales(2026, mIdx) }));
+    const maxTotal = Math.max(...monthlyTotals.map(m => m.total), 1);
+    const chartBars = monthlyTotals.map(m => {
+      const isCurrent = m.mIdx === 6;
+      const pct = Math.max(4, Math.round((m.total / maxTotal) * 100));
+      return {
+        month: MONTH_SHORT[m.mIdx],
+        shortLabel: this.formatMoney(m.total).replace('$', '$ ').replace(/\s/, m.total >= 1000000 ? ' ' : ''),
+        barStyle: {
+          width: '100%',
+          height: pct + '%',
+          borderRadius: '6px 6px 0 0',
+          background: isCurrent ? 'oklch(0.58 0.15 150)' : 'oklch(0.85 0.04 150)',
+          transition: 'height 0.3s ease',
+        },
+        valueLabelStyle: { fontSize: '11px', fontWeight: 600, color: isCurrent ? 'oklch(0.4 0.02 150)' : 'oklch(0.55 0.01 150)', whiteSpace: 'nowrap', height: '14px', lineHeight: '14px' },
+      };
+    });
+
+    const lowStock = s.products.filter(p => p.stock <= p.minStock);
+
+    const navKeys = [
+      { key: 'dashboard', label: 'Dashboard' },
+      { key: 'stock', label: 'Stock' },
+      { key: 'ventas', label: 'Ventas' },
+      { key: 'gastos', label: 'Gastos' },
+    ];
+    const navItems = navKeys.map(n => {
+      const active = s.view === n.key;
+      return {
+        key: n.key,
+        label: n.label,
+        onClick: () => this.setView(n.key),
+        style: {
+          padding: '10px 14px',
+          borderRadius: '8px',
+          fontSize: '14px',
+          fontWeight: active ? 700 : 500,
+          color: active ? 'oklch(0.32 0.1 150)' : 'oklch(0.42 0.01 150)',
+          background: active ? 'oklch(0.93 0.05 150)' : 'transparent',
+          cursor: 'pointer',
+        },
+        mobileStyle: {
+          flex: 1,
+          textAlign: 'center',
+          padding: '10px 4px',
+          fontSize: '12px',
+          fontWeight: active ? 700 : 500,
+          color: active ? 'oklch(0.4 0.13 150)' : 'oklch(0.5 0.01 150)',
+          cursor: 'pointer',
+        },
+      };
+    });
+
+    const recentSales = [...s.sales].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 8).map(sale => ({
+      dateLabel: fmtDateLabel(sale.date),
+      productName: (productsById[sale.productId] || {}).name || '—',
+      qty: sale.qty,
+      totalLabel: this.formatMoney(sale.total),
+    }));
+
+    const salesRows = [...s.sales].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map(sale => ({
+      dateLabel: fmtDateLabel(sale.date),
+      productName: (productsById[sale.productId] || {}).name || '—',
+      qty: sale.qty,
+      unitPriceLabel: this.formatMoney(sale.unitPrice),
+      totalLabel: this.formatMoney(sale.total),
+    }));
+
+    const expenseRows = [...s.expenses].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map(ex => ({
+      dateLabel: fmtDateLabel(ex.date),
+      category: ex.category,
+      description: ex.description,
+      amountLabel: this.formatMoney(ex.amount),
+    }));
+
+    const stockRows = s.products.map(p => {
+      const low = p.stock <= p.minStock;
+      return {
+        id: p.id,
+        name: p.name,
+        category: p.category,
+        stock: p.stock,
+        priceLabel: this.formatMoney(p.price),
+        costLabel: this.formatMoney(p.cost),
+        badgeText: low ? 'Bajo stock' : 'OK',
+        badgeStyle: {
+          fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '100px',
+          color: low ? 'oklch(0.5 0.16 40)' : 'oklch(0.45 0.12 150)',
+          background: low ? 'oklch(0.92 0.06 55)' : 'oklch(0.92 0.05 150)',
+        },
+        onDecrement: () => this.adjustStock(p.id, -1),
+        onIncrement: () => this.adjustStock(p.id, 1),
+      };
+    });
+
+    const lowStockList = lowStock.map(p => ({
+      name: p.name,
+      stockLabel: 'Quedan ' + p.stock + ' de mínimo ' + p.minStock,
+    }));
+
+    const selectedProduct = productsById[s.saleForm.productId];
+    const saleQty = Number(s.saleForm.qty) || 0;
+    const saleLineTotal = selectedProduct ? selectedProduct.price * saleQty : 0;
+    const saleStockWarning = !!(selectedProduct && saleQty > selectedProduct.stock);
+
+    const kpiCardStyle = {
+      background: 'oklch(0.995 0.002 150)', border: '1px solid oklch(0.92 0.005 150)',
+      borderRadius: '14px', padding: '20px 22px',
+    };
+    const kpiLabelStyle = { fontSize: '13px', color: 'oklch(0.5 0.01 150)', fontWeight: 500 };
+    const kpiValueStyle = { fontSize: '26px', fontWeight: 800, color: 'oklch(0.22 0.02 150)', marginTop: '6px' };
+    const panelStyle = { background: 'oklch(0.995 0.002 150)', border: '1px solid oklch(0.92 0.005 150)', borderRadius: '14px', padding: '22px' };
+    const panelTitleStyle = { fontSize: '15px', fontWeight: 700, color: 'oklch(0.25 0.01 150)', marginBottom: '18px' };
+    const thStyle = { textAlign: 'left', fontSize: '12px', fontWeight: 600, color: 'oklch(0.5 0.01 150)', padding: '0 10px 10px 10px', borderBottom: '1px solid oklch(0.92 0.005 150)' };
+    const thStyleRight = { ...thStyle, textAlign: 'right' };
+    const tdStyle = { fontSize: '13px', color: 'oklch(0.3 0.01 150)', padding: '11px 10px', borderBottom: '1px solid oklch(0.95 0.003 150)' };
+    const tdStyleRight = { ...tdStyle, textAlign: 'right' };
+    const labelStyle = { display: 'block', fontSize: '12px', fontWeight: 600, color: 'oklch(0.45 0.01 150)', marginBottom: '6px' };
+    const inputStyle = { width: '100%', padding: '9px 11px', fontSize: '14px', borderRadius: '8px', border: '1px solid oklch(0.87 0.005 150)', color: 'oklch(0.25 0.01 150)', background: 'oklch(0.99 0.001 150)' };
+    const primaryButtonStyle = { padding: '10px 18px', fontSize: '14px', fontWeight: 700, color: 'white', background: 'oklch(0.55 0.14 150)', border: 'none', borderRadius: '8px', cursor: 'pointer' };
+    const secondaryButtonStyle = { padding: '10px 18px', fontSize: '14px', fontWeight: 600, color: 'oklch(0.4 0.01 150)', background: 'oklch(0.94 0.003 150)', border: 'none', borderRadius: '8px', cursor: 'pointer' };
+    const stepperButtonStyle = { width: '28px', height: '28px', borderRadius: '6px', border: '1px solid oklch(0.87 0.005 150)', background: 'white', color: 'oklch(0.35 0.01 150)', fontSize: '15px', fontWeight: 700, cursor: 'pointer', lineHeight: '1' };
+    const formPanelStyle = { ...panelStyle, marginBottom: '20px' };
+
+    const primaryButtonDisabledAwareStyle = saleStockWarning
+      ? { ...primaryButtonStyle, background: 'oklch(0.9 0.01 150)', color: 'oklch(0.6 0.01 150)', cursor: 'not-allowed' }
+      : primaryButtonStyle;
+
+    return {
+      appShellStyle: { display: 'flex', minHeight: '100vh', background: 'oklch(0.985 0.003 150)', fontFamily: "'Inter', Helvetica, Arial, sans-serif" },
+      sidebarStyle: {
+        display: s.isMobile ? 'none' : 'flex', flexDirection: 'column', width: '232px', flexShrink: 0,
+        background: 'oklch(0.995 0.002 150)', borderRight: '1px solid oklch(0.92 0.005 150)', minHeight: '100vh',
+      },
+      mainStyle: { flex: 1, padding: s.isMobile ? '24px 16px 90px 16px' : '36px 44px', maxWidth: '1180px' },
+      bottomNavStyle: {
+        display: s.isMobile ? 'flex' : 'none', position: 'fixed', bottom: 0, left: 0, right: 0,
+        background: 'oklch(0.995 0.002 150)', borderTop: '1px solid oklch(0.92 0.005 150)', padding: '6px 4px', zIndex: 10,
+      },
+      todayLabel: TODAY.getDate() + ' de ' + MONTH_NAMES[TODAY.getMonth()] + ' de ' + TODAY.getFullYear(),
+      navItems,
+
+      isDashboard: s.view === 'dashboard',
+      isStock: s.view === 'stock',
+      isVentas: s.view === 'ventas',
+      isGastos: s.view === 'gastos',
+
+      kpiCardStyle, kpiLabelStyle, kpiValueStyle, panelStyle, panelTitleStyle,
+      thStyle, thStyleRight, tdStyle, tdStyleRight, labelStyle, inputStyle,
+      primaryButtonStyle, secondaryButtonStyle, stepperButtonStyle, formPanelStyle,
+      primaryButtonDisabledAwareStyle,
+
+      kpi: {
+        currentSales: this.formatMoney(currentSales),
+        currentExpenses: this.formatMoney(currentExpenses),
+        netProfit: this.formatMoney(netProfit),
+        lowStockCount: lowStock.length,
+        totalProducts: s.products.length,
+        growthLabel: (growthPct >= 0 ? '+' : '') + growthPct.toFixed(1) + '%',
+        growthStyle: { fontSize: '13px', fontWeight: 700, marginTop: '6px', color: growthPct >= 0 ? posColor : negColor },
+        expenseGrowthLabel: (expenseGrowthPct >= 0 ? '+' : '') + expenseGrowthPct.toFixed(1) + '%',
+        expenseGrowthStyle: { fontSize: '13px', fontWeight: 700, marginTop: '6px', color: expenseGrowthPct <= 0 ? posColor : negColor },
+      },
+
+      chartBars,
+      hasLowStock: lowStock.length > 0,
+      hasNoLowStock: lowStock.length === 0,
+      lowStockList,
+      recentSales,
+
+      categories: CATEGORIES,
+      expenseCategories: EXPENSE_CATEGORIES,
+
+      showAddProduct: s.showAddProduct,
+      addProductButtonLabel: s.showAddProduct ? 'Cerrar' : '+ Agregar producto',
+      toggleAddProduct: () => this.toggleAddProduct(),
+      newProduct: s.newProduct,
+      onNewProductNameChange: e => this.updateNewProduct('name', e.target.value),
+      onNewProductCategoryChange: e => this.updateNewProduct('category', e.target.value),
+      onNewProductStockChange: e => this.updateNewProduct('stock', e.target.value),
+      onNewProductMinStockChange: e => this.updateNewProduct('minStock', e.target.value),
+      onNewProductPriceChange: e => this.updateNewProduct('price', e.target.value),
+      onNewProductCostChange: e => this.updateNewProduct('cost', e.target.value),
+      submitNewProduct: e => this.submitNewProduct(e),
+
+      stockRows,
+
+      products: s.products.map(p => ({ ...p, idStr: String(p.id) })),
+      saleForm: s.saleForm,
+      saleLineTotalLabel: this.formatMoney(saleLineTotal),
+      saleStockWarning,
+      onSaleProductChange: e => this.updateSaleForm('productId', e.target.value),
+      onSaleQtyChange: e => this.updateSaleForm('qty', e.target.value),
+      onSaleDateChange: e => this.updateSaleForm('date', e.target.value),
+      submitSale: e => this.submitSale(e),
+      salesRows,
+
+      expenseForm: s.expenseForm,
+      onExpenseCategoryChange: e => this.updateExpenseForm('category', e.target.value),
+      onExpenseDescriptionChange: e => this.updateExpenseForm('description', e.target.value),
+      onExpenseAmountChange: e => this.updateExpenseForm('amount', e.target.value),
+      onExpenseDateChange: e => this.updateExpenseForm('date', e.target.value),
+      submitExpense: e => this.submitExpense(e),
+      expenseRows,
+    };
+  }
+}
+
+</script>
+</body>
+</html>
